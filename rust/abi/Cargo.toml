@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "localtune-abi"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "Apache-2.0"
+description = "Pure-Rust C11 ABI provider exporting all 53 lt_* symbols for LocalTune desktop hosts (Windows, macOS, Linux)."
+
+[lib]
+name = "localtune_core_rs"
+crate-type = ["rlib", "staticlib", "cdylib"]
+
+[dependencies]
+localtune-edge = { path = ".." }
+
+# Intentionally keep panic = "unwind" so std::panic::catch_unwind prevents
+# any panic from unwinding across the C ABI boundary.
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"
