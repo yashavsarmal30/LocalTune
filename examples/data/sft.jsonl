@@ -1,0 +1,3 @@
+{"id":"s1","group":"a","prompt":"Route a request to reset a password.","completion":"Account"}
+{"id":"s2","group":"b","prompt":"Route a request to change an invoice.","completion":"Billing"}
+{"id":"s3","group":"c","prompt":"Route a request about a damaged parcel.","completion":"Delivery"}

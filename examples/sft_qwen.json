@@ -1,0 +1,11 @@
+{
+  "schema": "localtune.plan.v1",
+  "objective": "sft_lora",
+  "lora_rank": 4,
+  "lora_alpha": 8.0,
+  "sequence_length": 32,
+  "batch_size": 1,
+  "grad_accumulation_steps": 1,
+  "max_memory_bytes": 536870912,
+  "seed": 42
+}

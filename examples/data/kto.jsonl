@@ -1,0 +1,3 @@
+{"id":"k1","group":"g","prompt":"Category for a missing receipt?","completion":"Billing","desirable":true}
+{"id":"k2","group":"h","prompt":"Category for a forgotten login?","completion":"Delivery","desirable":false}
+{"id":"k3","group":"i","prompt":"Category for a missing package?","completion":"Delivery","desirable":true}

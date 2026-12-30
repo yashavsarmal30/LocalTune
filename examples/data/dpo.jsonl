@@ -1,0 +1,3 @@
+{"id":"d1","group":"d","prompt":"Only output the category for a late parcel.","chosen":"Delivery","rejected":"I think this parcel is late."}
+{"id":"d2","group":"e","prompt":"Only output the category for an incorrect charge.","chosen":"Billing","rejected":"Account"}
+{"id":"d3","group":"f","prompt":"Only output the category for a locked profile.","chosen":"Account","rejected":"Delivery"}
