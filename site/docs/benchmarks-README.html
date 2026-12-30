@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LocalTune Offline Benchmark Suite · LocalTune</title>
+  <meta name="description" content="Offline-first local and edge-device fine-tuning runtime (SFT LoRA, DPO, KTO) for Windows, macOS, Linux, and Android arm64." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23ffffff' stroke='%23e5e7eb'/%3E%3Crect x='4' y='13.8' width='12' height='3.4' rx='1' fill='%23111827'/%3E%3Crect x='8' y='7.2' width='12' height='3.4' rx='1' fill='%231d4ed8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body data-root-prefix="../">
+  <div id="progress" aria-hidden="true"></div>
+
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html" aria-label="LocalTune home">
+        <svg class="nav-mark" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="13.8" width="14" height="3.6" rx="1.1" fill="#111827"/><rect x="8" y="6.8" width="14" height="3.6" rx="1.1" fill="#1d4ed8"/></svg>
+        <span>LocalTune</span>
+        <span class="nav-ver">0.1.0</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a class="" href="../how-it-works.html">Architecture</a><a class="" href="../platforms.html">Platforms</a><a class="" href="../benchmarks.html">Benchmarks</a><a class="active" href="../docs.html">Docs</a><a class="" href="../roadmap.html">Roadmap</a>
+          <span class="nav-sep" aria-hidden="true"></span>
+          <a href="../problem-statement.html" class="">PS</a>
+        </nav>
+        <div class="search-wrap">
+          <input type="search" id="global-search" class="search-box" placeholder="Search docs (/)" aria-label="Search LocalTune documentation" />
+          <div id="search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero compact"><div class="hero-inner"><div class="breadcrumb"><a href="../index.html">LocalTune</a><span>/</span><a href="../docs.html">Docs Library</a><span>/</span><span>LocalTune Offline Benchmark Suite</span></div><div class="kicker">APIs, Rust &amp; Android · Doc 14 / 23</div><h1 class="article-title">LocalTune Offline Benchmark Suite</h1><p class="subtitle" style="margin-bottom:0">Rendered directly from benchmarks/README.md.</p></div></div>
+
+  <div class="layout">
+    <aside class="toc" aria-label="Contents and pages">
+      <div class="toc-title">On this page</div><ol><li><a href="#contents">Contents</a></li><li><a href="#frozen-workload-protocol">Frozen Workload Protocol</a></li><li><a href="#stopping-rules">Stopping Rules</a></li><li><a href="#commands">Commands</a></li><li class="toc-sub"><a href="#build-and-smoke-test-with-cmake-ctest">Build and smoke-test with CMake/CTest</a></li><li class="toc-sub"><a href="#run-localtune-bench">Run localtune_bench</a></li><li class="toc-sub"><a href="#run-localtune-memory-matrix">Run localtune_memory_matrix</a></li><li class="toc-sub"><a href="#compare-two-runs">Compare two runs</a></li><li><a href="#json-schemas">JSON Schemas</a></li><li class="toc-sub"><a href="#localtune-bench-v1">localtune.bench.v1</a></li><li class="toc-sub"><a href="#localtune-memory-matrix-v1">localtune.memory_matrix.v1</a></li></ol>
+      <div class="toc-pages">
+        <div class="toc-title">Pages (1&ndash;8)</div>
+        <ol><li><a class="" href="../index.html">1. Overview</a></li><li><a class="" href="../problem-statement.html">2. Problem Statement</a></li><li><a class="" href="../how-it-works.html">3. Architecture</a></li><li><a class="" href="../platforms.html">4. Platforms</a></li><li><a class="" href="../models-and-training.html">5. Models &amp; CLI</a></li><li><a class="" href="../benchmarks.html">6. Benchmarks</a></li><li><a class="" href="../roadmap.html">7. Roadmap</a></li><li><a class="" href="../docs.html">8. Docs</a></li></ol>
+      </div>
+      <div class="toc-meta">
+        <div><strong style="color:#111827;">Release:</strong> v0.1.0 (Apache-2.0)</div>
+        <div><strong style="color:#111827;">Profile:</strong> CPU + Win / Mac / Linux</div>
+        <div><strong style="color:#111827;">Docs:</strong> 23 rendered offline</div>
+        <div><a href="../roadmap.html">Roadmap &amp; blockers &rarr;</a></div>
+      </div>
+    </aside>
+
+    <article>
+      
+<div class="callout info"><p style="margin:0"><strong>Disclaimer:</strong> Host synthetic benchmark results (<code>localtune_bench</code>) and planner sweep outputs (<code>localtune_memory_matrix</code>) <strong>do not</strong> represent mobile phone hardware, thermal/battery throttling, flash I/O durability, or real pretrained model performance. Do not use host synthetic numbers to claim on-device parity or to promote a real-weight compatibility row.</p></div>
+<p>All tools in this directory are strictly offline (zero network or download calls) and emit sanitized aggregates only (no raw private absolute paths).</p>
+<h2 id="contents">Contents</h2>
+<ul><li><code>CMakeLists.txt</code> — builds <code>localtune_bench</code> and <code>localtune_memory_matrix</code> against <code>localtune_core</code> and registers fast CTest smoke checks (<code>BenchRunnerSmoke</code>, <code>BenchMemoryMatrixSmoke</code>, <code>BenchCompareSelfTest</code>).</li><li><code>bench_runner.cpp</code> — offline training-loop and journal latency harness emitting <code>localtune.bench.v1</code> JSON.</li><li><code>bench_memory_matrix.cpp</code> — stage-wise <code>evaluate_budget</code> sweep across synthetic model tiers emitting <code>localtune.memory_matrix.v1</code> JSON (and optional CSV).</li><li><code>bench_compare.py</code> — pure Python 3 stdlib regression comparator for two <code>localtune.bench.v1</code> JSON reports.</li></ul>
+<p>Reusable opt-in CMake helpers live under <code>../cmake/</code>:</p>
+<ul><li><code>../cmake/LocalTuneWarnings.cmake</code> (<code>localtune_apply_warnings(target werror)</code>)</li><li><code>../cmake/LocalTuneSanitizers.cmake</code> (<code>localtune_enable_sanitizers(target)</code>)</li></ul>
+<h2 id="frozen-workload-protocol">Frozen Workload Protocol</h2>
+<p>Before recording any baseline or comparison run, freeze:</p>
+<ol><li><strong>Fixture / model:</strong> deterministic synthetic fixture from <code>tools/make_tiny_fixture.py --kind gpt2 --seed 42</code> (or a pinned local model directory identified only by its sanitized basename).</li><li><strong>Build configuration:</strong> compiler version, build type (<code>Release</code> for latency tracking), <code>USE_NEW_AUTOGRAD_ENGINE</code>, <code>USE_BLAS</code> (default <code>OFF</code>, pure portable C++), and thread settings.</li><li><strong>Workload parameters:</strong> <code>--objective</code> (<code>sft|dpo|kto|all</code>), <code>--warmup</code>, <code>--iters</code>, <code>--seq-len</code>, <code>--lora-rank</code>, and <code>--check-journal</code>.</li><li><strong>Measurement scope:</strong> - Setup timings: <code>cold_inspect_ms</code>, <code>cold_load_ms</code>, <code>lora_init_ms</code>, and per-objective cached reference scoring (<code>ref_score_ms</code> for DPO/KTO). - Steady-state step timings (post-warmup): forward + backward + Adam update + graph clear (<code>min</code>, <code>p50</code>, <code>p95</code>, <code>max</code>, <code>mean</code> in milliseconds). - Throughput: <code>tokens_per_sec</code> computed from <code>tokens_per_iter / (mean_ms / 1000)</code>: - <code>sft</code>: <code>seq_len</code> tokens per step. - <code>dpo</code>: <code>2 * seq_len</code> tokens per step (chosen + rejected branches). - <code>kto</code>: <code>4 * seq_len</code> tokens per step (policy + mismatched KL branches, batch size 2). - Memory: process peak working set / RSS via <code>ops::utils::get_memory_usage()</code>. - Optional journal IO (<code>--check-journal</code>): atomic generation commit, SHA-256 verify + reload roundtrip check, and confirmed erase in a temporary directory (temp path is never printed).</li></ol>
+<h2 id="stopping-rules">Stopping Rules</h2>
+<p>A benchmark run stops immediately with a non-zero exit code if any of the following occur:</p>
+<ul><li>Invalid CLI flags, missing <code>--model</code>, or <code>--seq-len</code> exceeding model <code>max_position_embeddings</code>.</li><li>Model inspection failure or missing trainable LoRA parameters.</li><li>Non-finite loss (<code>NaN</code> or <code>Inf</code>) or missing trainable gradients on any warmup or measured iteration.</li><li>KTO invalid KL estimate (<code>kl_estimate &lt; 0</code> or non-finite).</li><li>Journal commit, SHA-256 verification, payload roundtrip comparison, or erase failure when <code>--check-journal</code> is enabled.</li><li>Any tracked metric exceeds <code>--max-regression-pct</code> (default <code>15.0%</code>) in <code>bench_compare.py</code> (exit <code>1</code>; schema/input errors exit <code>2</code>).</li></ul>
+<p>For real-device runs (outside this host smoke suite), also enforce the thermal and battery hysteresis limits from <code>localtune::runtime::ThermalController</code>.</p>
+<h2 id="commands">Commands</h2>
+<h3 id="build-and-smoke-test-with-cmake-ctest">Build and smoke-test with CMake/CTest</h3>
+<p><code>LOCALTUNE_BUILD_BENCHMARKS</code> is enabled by default in the root <code>CMakeLists.txt</code>:</p>
+<div class="code-wrap"><div class="code-bar"><span>sh</span><button type="button" class="copy-btn">Copy</button></div><pre><code>cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DLOCALTUNE_BUILD_BENCHMARKS=ON
+cmake --build build --target localtune_bench localtune_memory_matrix
+ctest --test-dir build -L bench --output-on-failure</code></pre></div>
+<h3 id="run-localtune-bench">Run <code>localtune_bench</code></h3>
+<div class="code-wrap"><div class="code-bar"><span>sh</span><button type="button" class="copy-btn">Copy</button></div><pre><code>py -3 -B tools/make_tiny_fixture.py --out build/fixtures/gpt2 --kind gpt2 --seed 42
+./build/benchmarks/localtune_bench \
+  --model build/fixtures/gpt2 \
+  --objective all \
+  --warmup 2 \
+  --iters 10 \
+  --seq-len 8 \
+  --lora-rank 4 \
+  --check-journal \
+  --out build/bench_baseline.json</code></pre></div>
+<h3 id="run-localtune-memory-matrix">Run <code>localtune_memory_matrix</code></h3>
+<div class="code-wrap"><div class="code-bar"><span>sh</span><button type="button" class="copy-btn">Copy</button></div><pre><code>./build/benchmarks/localtune_memory_matrix \
+  --out build/memory_matrix.json \
+  --csv build/memory_matrix.csv</code></pre></div>
+<p>Pass <code>--dense</code> to evaluate non-streamed attention/head and uncached dual-branch preference assumptions, or <code>--csv -</code> to emit CSV directly to stdout.</p>
+<h3 id="compare-two-runs">Compare two runs</h3>
+<div class="code-wrap"><div class="code-bar"><span>sh</span><button type="button" class="copy-btn">Copy</button></div><pre><code>py -3 -B benchmarks/bench_compare.py --self-test
+py -3 -B benchmarks/bench_compare.py build/bench_baseline.json build/bench_candidate.json \
+  --max-regression-pct 15.0</code></pre></div>
+<h2 id="json-schemas">JSON Schemas</h2>
+<h3 id="localtune-bench-v1"><code>localtune.bench.v1</code></h3>
+<ul><li><code>schema</code>: <code>&quot;localtune.bench.v1&quot;</code></li><li><code>status</code>: <code>&quot;ok&quot;</code></li><li><code>synthetic_host_disclaimer</code>: string noting host synthetic scope</li><li><code>model_label</code>: sanitized basename (never a raw absolute path) or <code>&quot;synthetic&quot;</code></li><li><code>family</code>, <code>vocab_size</code>, <code>hidden_size</code>, <code>num_hidden_layers</code>, <code>num_attention_heads</code>, <code>max_position_embeddings</code>, <code>total_tensor_bytes</code>, <code>estimated_fp32_bytes</code>: inspected metadata</li><li><code>config</code>: <code>{ objective, warmup_iters, measure_iters, seq_len, lora_rank, lora_alpha, check_journal, blas_enabled, autograd_engine_enabled }</code></li><li><code>setup</code>: <code>{ cold_inspect_ms, cold_load_ms, lora_init_ms }</code></li><li><code>peak_rss_bytes</code>: integer peak process RSS/working-set bytes</li><li><code>objectives</code>: map of <code>sft</code> / <code>dpo</code> / <code>kto</code> to:</li><li><code>cold_load_ms</code>, <code>lora_init_ms</code>, <code>ref_score_ms</code></li><li><code>trainable_tensors</code>, <code>trainable_params</code></li><li><code>tokens_per_iter</code>, <code>warmup_iters</code>, <code>measure_iters</code>, <code>failed_iters</code>, <code>final_loss</code></li><li><code>step_ms</code>: <code>{ min, p50, p95, max, mean }</code></li><li><code>tokens_per_sec</code>, <code>peak_rss_bytes</code></li><li><code>journal</code>: <code>{ checked: false }</code> or <code>{ checked: true, ok, tensor_count, state_bytes, write_ms, verify_load_ms, erase_ms }</code></li></ul>
+<h3 id="localtune-memory-matrix-v1"><code>localtune.memory_matrix.v1</code></h3>
+<ul><li><code>schema</code>: <code>&quot;localtune.memory_matrix.v1&quot;</code></li><li><code>synthetic_model_disclaimer</code>: string noting synthetic planning estimates</li><li><code>assumptions</code>: <code>{ batch_size, grad_accumulation_steps, max_threads, disk_budget_gib, streamed_attention, streamed_head_loss, serial_preference_replay, cached_reference_logps }</code></li><li><code>axes</code>: synthetic tier specs (<code>tiny</code>, <code>125M</code>, <code>350M</code>, <code>1B</code>, <code>3B</code>), objectives (<code>sft_lora</code>, <code>dpo_lora</code>, <code>kto_lora</code>), sequence lengths (<code>64</code>, <code>256</code>, <code>512</code>, <code>1024</code>), LoRA ranks (<code>4</code>, <code>8</code>, <code>16</code>), and RAM budgets (<code>2</code>, <code>4</code>, <code>6</code>, <code>8</code> GiB)</li><li><code>summary</code>: <code>{ total_cases, admitted_cases, refused_cases, refusal_counts, by_tier }</code></li><li><code>entries</code>: array of 720 evaluated cells containing <code>admitted</code>, <code>limiting_resource</code>, <code>effective_limit_bytes</code>, <code>predicted_peak_bytes</code>, and per-stage byte breakdowns (<code>base_weights_bytes</code>, <code>lora_state_bytes</code>, <code>activation_bytes</code>, <code>logits_scratch_bytes</code>, <code>reference_bytes</code>, <code>workspace_bytes</code>, <code>os_reserve_bytes</code>, <code>checkpoint_disk_bytes</code>)</li></ul>
+
+      <nav class="page-pagination" aria-label="Page pagination">
+        <div class="page-nav-cards"><a class="page-nav-card prev" href="../docs/quantization-README.html"><span class="page-nav-dir">&larr; Previous</span><span class="page-nav-title">Quantization Notes (Q8_0 &amp; Mixed P</span></a><a class="page-nav-card next" href="../docs/ANDROID_APP.html"><span class="page-nav-dir">Next &rarr;</span><span class="page-nav-title">LocalTune Android App (:app)</span></a></div>
+        <div class="page-dots"><a class="page-dot" href="../docs.html" title="Docs">Docs</a><a class="page-dot" href="../docs/MODEL_ASSETS.html" title="11">11</a><a class="page-dot" href="../docs/MODEL_SUPPORT.html" title="12">12</a><a class="page-dot" href="../docs/quantization-README.html" title="13">13</a><a class="page-dot active" href="../docs/benchmarks-README.html" title="14">14</a><a class="page-dot" href="../docs/ANDROID_APP.html" title="15">15</a><a class="page-dot" href="../docs/ANDROID_SDK.html" title="16">16</a><a class="page-dot" href="../docs/C_API.html" title="17">17</a></div>
+      </nav>
+    </article>
+  </div>
+
+  <footer>
+    <div class="foot-inner">
+      <div><strong>LocalTune v0.1.0</strong> — Offline-first local &amp; edge fine-tuning runtime (Apache-2.0).</div>
+      <div>
+        <a href="../problem-statement.html">Problem Statement</a> ·
+        <a href="../how-it-works.html">Architecture</a> ·
+        <a href="../benchmarks.html">Benchmarks</a> ·
+        <a href="../docs.html">All 23 Docs</a> ·
+        <a href="../roadmap.html">Roadmap</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>window.LOCALTUNE_SEARCH_INDEX = [{"title":"Overview \u2014 LocalTune \u2014 Offline Local & Edge Fine-Tuning Runtime","url":"index.html","category":"Guide","excerpt":"Technical report summary, metrics, quickstart, and interactive benchmarks"},{"title":"Problem Statement \u2014 Problem Statement (PS)","url":"problem-statement.html","category":"Guide","excerpt":"Why LocalTune exists, failure modes solved, and design boundaries"},{"title":"Architecture \u2014 Architecture & Algorithms","url":"how-it-works.html","category":"Guide","excerpt":"Layered runtime, autograd fix, equations, atomic journal, and SVG diagrams"},{"title":"Platforms \u2014 Platforms Supported","url":"platforms.html","category":"Guide","excerpt":"Windows, macOS, Linux, and Android arm64 status, telemetry, and build guides"},{"title":"Models & CLI \u2014 Models, CLI, Rust & Android","url":"models-and-training.html","category":"Guide","excerpt":"GPT-2, Gemma 3, Qwen, Llama-3, C++ CLI, Rust edge binary, and Android UI"},{"title":"Benchmarks \u2014 Empirical Benchmarks","url":"benchmarks.html","category":"Guide","excerpt":"Interactive charts and verified LocalTune host benchmark suites"},{"title":"Roadmap \u2014 Updates & Future Roadmap","url":"roadmap.html","category":"Guide","excerpt":"Evolution timeline, phases 00-14, exclusions, blockers, and planned updates"},{"title":"Docs \u2014 Complete Documentation Library","url":"docs.html","category":"Guide","excerpt":"All repository Markdown docs rendered offline with search and pagination"},{"title":"LocalTune Architecture","url":"docs/ARCHITECTURE.html","category":"Core Guides","excerpt":"The CMake provider defaults to C++. The separate Cargo build includes native GPT-2 SFT and journal operations. The Tauri v2 host calls the Rust library"},{"title":"LocalTune Architecture Diagrams","url":"docs/ARCHITECTURE_DIAGRAMS.html","category":"Core Guides","excerpt":""},{"title":"Getting Started with LocalTune","url":"docs/GETTING_STARTED.html","category":"Core Guides","excerpt":"LocalTune runs entirely offline on your local PC (Windows, Linux), Mac (Apple Silicon / Intel), or Android arm64 device. No cloud account, API key, or..."},{"title":"LocalTune Documentation Index","url":"docs/INDEX.html","category":"Core Guides","excerpt":"LocalTune is an offline-first fine-tuning and preference-alignment runtime for local PCs (Windows, macOS, Linux) and edge devices (mini-PCs, SBCs, Android"},{"title":"Platform Guide (Windows, macOS, Linux, Android)","url":"docs/PLATFORM_GUIDE.html","category":"Core Guides","excerpt":"The table records historical host checks. The Rust CLI includes a GPT-2 SFT path with synthetic Windows coverage. The CMake default remains C++. The Tauri..."},{"title":"Problem Statement (PS)","url":"docs/PROBLEM_STATEMENT.html","category":"Core Guides","excerpt":"On-device large language model (LLM) adaptation has historically been trapped between two extremes: 1. Cloud-only fine-tuning: Private notes, domain..."},{"title":"LocalTune product status","url":"docs/ROADMAP.html","category":"Core Guides","excerpt":"LocalTune has two desktop interfaces in development for Windows, macOS and Linux. The Rust localtune-edge command runs in a terminal. The desktop..."},{"title":"Energy & Thermal Hysteresis Scheduler","url":"docs/ENERGY_SCHEDULER.html","category":"Models & Performance","excerpt":"Sustained local fine-tuning generates heat and consumes battery on laptops, tablets, ARM64 boards, and smartphones alike. LocalTune models thermal and"},{"title":"Historical Reference Benchmarks","url":"docs/HISTORICAL_VALIDATION.html","category":"Models & Performance","excerpt":"Current model support status lives in docs/MODELSUPPORT.md and current offline host benchmarking instructions live in benchmarks/README.md. Configuration:..."},{"title":"Memory Optimizations (Edge Devices & Local Hosts)","url":"docs/MEMORY_OPTIMIZATIONS.html","category":"Models & Performance","excerpt":"Memory pressure matters on every local target \u2014 from 4\u20138 GiB Android phones and ARM64 mini-PCs to 16 GiB laptops running full-precision FP32 models..."},{"title":"Local Model Assets & Validation Contract","url":"docs/MODEL_ASSETS.html","category":"Models & Performance","excerpt":"LocalTune never downloads models or datasets and never bundles model weights inside Git, release tarballs, or Android AAR/APK artifacts. - config.json (<=..."},{"title":"Model Support Matrix","url":"docs/MODEL_SUPPORT.html","category":"Models & Performance","excerpt":"Truthful status of model families implemented in native/finetuneops/graph/ and recognized by ModelRegistry, modelinspector, localtune.h, localtune-edge,..."},{"title":"Quantization Notes (Q8_0 & Mixed Precision)","url":"docs/quantization-README.html","category":"Models & Performance","excerpt":"LocalTune provides Q80 block quantization and mixed-precision storage primitives: - native/finetuneops/core/quantops.h & quantio.{h,cpp} -..."},{"title":"LocalTune Offline Benchmark Suite","url":"docs/benchmarks-README.html","category":"APIs, Rust & Android","excerpt":"All tools in this directory are strictly offline (zero network or download calls) and emit sanitized aggregates only (no raw private absolute paths). -..."},{"title":"LocalTune Android App (:app)","url":"docs/ANDROID_APP.html","category":"APIs, Rust & Android","excerpt":"dev.localtune.app is an offline-first Jetpack Compose companion app for inspecting local runs, comparing versions, reviewing observed RSS/memory..."},{"title":"LocalTune Android SDK (:sdk)","url":"docs/ANDROID_SDK.html","category":"APIs, Rust & Android","excerpt":"- Package / class: dev.localtune.sdk.LocalTune (AutoCloseable) - Maven coordinates (local): dev.localtune:localtune-android:0.1.0 - Native library:..."},{"title":"Pure C11 ABI Reference (localtune.h)","url":"docs/C_API.html","category":"APIs, Rust & Android","excerpt":"Include <localtune/localtune.h>. Zero C++ syntax or private headers are required. - LTMODELFAMILYUNKNOWN = 0 - LTMODELFAMILYGPT2 = 1 - LTMODELFAMILYGEMMA = 2"},{"title":"LocalTune Public API Overview","url":"docs/PUBLIC_API.html","category":"APIs, Rust & Android","excerpt":"LocalTune exposes one unified native core (LocalTune::core) through four clean public surfaces: - ABI version: LOCALTUNEABIVERSION == 1 (0.1.0), 53..."},{"title":"LocalTune Offline Examples","url":"docs/examples-README.html","category":"APIs, Rust & Android","excerpt":"Synthetic localtune.plan.v1 configuration files and tiny JSONL fixtures for exercising the single-device localtune CLI without network access or external..."},{"title":"localtune-edge (Rust Edge Runtime & Safe Control Plane)","url":"docs/rust-README.html","category":"APIs, Rust & Android","excerpt":"Zero-dependency, offline-first Rust binary and library crate for Windows, macOS, Linux PCs/workstations, and Android arm64 edge hosts. The Rust engine..."},{"title":"Changelog","url":"docs/CHANGELOG.html","category":"Governance & Releases","excerpt":"- Consolidated single C++17 native training runtime (LocalTune::core) merging supervised LoRA, autograd, streaming attention, memory/power monitors, and"},{"title":"Contributing to LocalTune","url":"docs/CONTRIBUTING.html","category":"Governance & Releases","excerpt":"Thank you for contributing to LocalTune. 1. Build and test Debug and Release with assertions active: 2. Install and verify the out-of-tree C11 and C++17..."},{"title":"Security Policy","url":"docs/SECURITY.html","category":"Governance & Releases","excerpt":"LocalTune is an offline-first, single-device training runtime. No network requests, telemetry, cloud judging, or automatic model downloads are enabled in..."}];</script>
+  <script src="../assets/site.js"></script>
+</body>
+</html>

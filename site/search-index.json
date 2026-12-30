@@ -1,0 +1,188 @@
+[
+  {
+    "title": "Overview \u2014 LocalTune \u2014 Offline Local & Edge Fine-Tuning Runtime",
+    "url": "index.html",
+    "category": "Guide",
+    "excerpt": "Technical report summary, metrics, quickstart, and interactive benchmarks"
+  },
+  {
+    "title": "Problem Statement \u2014 Problem Statement (PS)",
+    "url": "problem-statement.html",
+    "category": "Guide",
+    "excerpt": "Why LocalTune exists, failure modes solved, and design boundaries"
+  },
+  {
+    "title": "Architecture \u2014 Architecture & Algorithms",
+    "url": "how-it-works.html",
+    "category": "Guide",
+    "excerpt": "Layered runtime, autograd fix, equations, atomic journal, and SVG diagrams"
+  },
+  {
+    "title": "Platforms \u2014 Platforms Supported",
+    "url": "platforms.html",
+    "category": "Guide",
+    "excerpt": "Windows, macOS, Linux, and Android arm64 status, telemetry, and build guides"
+  },
+  {
+    "title": "Models & CLI \u2014 Models, CLI, Rust & Android",
+    "url": "models-and-training.html",
+    "category": "Guide",
+    "excerpt": "GPT-2, Gemma 3, Qwen, Llama-3, C++ CLI, Rust edge binary, and Android UI"
+  },
+  {
+    "title": "Benchmarks \u2014 Empirical Benchmarks",
+    "url": "benchmarks.html",
+    "category": "Guide",
+    "excerpt": "Interactive charts and verified LocalTune host benchmark suites"
+  },
+  {
+    "title": "Roadmap \u2014 Updates & Future Roadmap",
+    "url": "roadmap.html",
+    "category": "Guide",
+    "excerpt": "Evolution timeline, phases 00-14, exclusions, blockers, and planned updates"
+  },
+  {
+    "title": "Docs \u2014 Complete Documentation Library",
+    "url": "docs.html",
+    "category": "Guide",
+    "excerpt": "All repository Markdown docs rendered offline with search and pagination"
+  },
+  {
+    "title": "LocalTune Architecture",
+    "url": "docs/ARCHITECTURE.html",
+    "category": "Core Guides",
+    "excerpt": "The CMake provider defaults to C++. The separate Cargo build includes native GPT-2 SFT and journal operations. The Tauri v2 host calls the Rust library"
+  },
+  {
+    "title": "LocalTune Architecture Diagrams",
+    "url": "docs/ARCHITECTURE_DIAGRAMS.html",
+    "category": "Core Guides",
+    "excerpt": ""
+  },
+  {
+    "title": "Getting Started with LocalTune",
+    "url": "docs/GETTING_STARTED.html",
+    "category": "Core Guides",
+    "excerpt": "LocalTune runs entirely offline on your local PC (Windows, Linux), Mac (Apple Silicon / Intel), or Android arm64 device. No cloud account, API key, or..."
+  },
+  {
+    "title": "LocalTune Documentation Index",
+    "url": "docs/INDEX.html",
+    "category": "Core Guides",
+    "excerpt": "LocalTune is an offline-first fine-tuning and preference-alignment runtime for local PCs (Windows, macOS, Linux) and edge devices (mini-PCs, SBCs, Android"
+  },
+  {
+    "title": "Platform Guide (Windows, macOS, Linux, Android)",
+    "url": "docs/PLATFORM_GUIDE.html",
+    "category": "Core Guides",
+    "excerpt": "The table records historical host checks. The Rust CLI includes a GPT-2 SFT path with synthetic Windows coverage. The CMake default remains C++. The Tauri..."
+  },
+  {
+    "title": "Problem Statement (PS)",
+    "url": "docs/PROBLEM_STATEMENT.html",
+    "category": "Core Guides",
+    "excerpt": "On-device large language model (LLM) adaptation has historically been trapped between two extremes: 1. Cloud-only fine-tuning: Private notes, domain..."
+  },
+  {
+    "title": "LocalTune product status",
+    "url": "docs/ROADMAP.html",
+    "category": "Core Guides",
+    "excerpt": "LocalTune has two desktop interfaces in development for Windows, macOS and Linux. The Rust localtune-edge command runs in a terminal. The desktop..."
+  },
+  {
+    "title": "Energy & Thermal Hysteresis Scheduler",
+    "url": "docs/ENERGY_SCHEDULER.html",
+    "category": "Models & Performance",
+    "excerpt": "Sustained local fine-tuning generates heat and consumes battery on laptops, tablets, ARM64 boards, and smartphones alike. LocalTune models thermal and"
+  },
+  {
+    "title": "Historical Reference Benchmarks",
+    "url": "docs/HISTORICAL_VALIDATION.html",
+    "category": "Models & Performance",
+    "excerpt": "Current model support status lives in docs/MODELSUPPORT.md and current offline host benchmarking instructions live in benchmarks/README.md. Configuration:..."
+  },
+  {
+    "title": "Memory Optimizations (Edge Devices & Local Hosts)",
+    "url": "docs/MEMORY_OPTIMIZATIONS.html",
+    "category": "Models & Performance",
+    "excerpt": "Memory pressure matters on every local target \u2014 from 4\u20138 GiB Android phones and ARM64 mini-PCs to 16 GiB laptops running full-precision FP32 models..."
+  },
+  {
+    "title": "Local Model Assets & Validation Contract",
+    "url": "docs/MODEL_ASSETS.html",
+    "category": "Models & Performance",
+    "excerpt": "LocalTune never downloads models or datasets and never bundles model weights inside Git, release tarballs, or Android AAR/APK artifacts. - config.json (<=..."
+  },
+  {
+    "title": "Model Support Matrix",
+    "url": "docs/MODEL_SUPPORT.html",
+    "category": "Models & Performance",
+    "excerpt": "Truthful status of model families implemented in native/finetuneops/graph/ and recognized by ModelRegistry, modelinspector, localtune.h, localtune-edge,..."
+  },
+  {
+    "title": "Quantization Notes (Q8_0 & Mixed Precision)",
+    "url": "docs/quantization-README.html",
+    "category": "Models & Performance",
+    "excerpt": "LocalTune provides Q80 block quantization and mixed-precision storage primitives: - native/finetuneops/core/quantops.h & quantio.{h,cpp} -..."
+  },
+  {
+    "title": "LocalTune Offline Benchmark Suite",
+    "url": "docs/benchmarks-README.html",
+    "category": "APIs, Rust & Android",
+    "excerpt": "All tools in this directory are strictly offline (zero network or download calls) and emit sanitized aggregates only (no raw private absolute paths). -..."
+  },
+  {
+    "title": "LocalTune Android App (:app)",
+    "url": "docs/ANDROID_APP.html",
+    "category": "APIs, Rust & Android",
+    "excerpt": "dev.localtune.app is an offline-first Jetpack Compose companion app for inspecting local runs, comparing versions, reviewing observed RSS/memory..."
+  },
+  {
+    "title": "LocalTune Android SDK (:sdk)",
+    "url": "docs/ANDROID_SDK.html",
+    "category": "APIs, Rust & Android",
+    "excerpt": "- Package / class: dev.localtune.sdk.LocalTune (AutoCloseable) - Maven coordinates (local): dev.localtune:localtune-android:0.1.0 - Native library:..."
+  },
+  {
+    "title": "Pure C11 ABI Reference (localtune.h)",
+    "url": "docs/C_API.html",
+    "category": "APIs, Rust & Android",
+    "excerpt": "Include <localtune/localtune.h>. Zero C++ syntax or private headers are required. - LTMODELFAMILYUNKNOWN = 0 - LTMODELFAMILYGPT2 = 1 - LTMODELFAMILYGEMMA = 2"
+  },
+  {
+    "title": "LocalTune Public API Overview",
+    "url": "docs/PUBLIC_API.html",
+    "category": "APIs, Rust & Android",
+    "excerpt": "LocalTune exposes one unified native core (LocalTune::core) through four clean public surfaces: - ABI version: LOCALTUNEABIVERSION == 1 (0.1.0), 53..."
+  },
+  {
+    "title": "LocalTune Offline Examples",
+    "url": "docs/examples-README.html",
+    "category": "APIs, Rust & Android",
+    "excerpt": "Synthetic localtune.plan.v1 configuration files and tiny JSONL fixtures for exercising the single-device localtune CLI without network access or external..."
+  },
+  {
+    "title": "localtune-edge (Rust Edge Runtime & Safe Control Plane)",
+    "url": "docs/rust-README.html",
+    "category": "APIs, Rust & Android",
+    "excerpt": "Zero-dependency, offline-first Rust binary and library crate for Windows, macOS, Linux PCs/workstations, and Android arm64 edge hosts. The Rust engine..."
+  },
+  {
+    "title": "Changelog",
+    "url": "docs/CHANGELOG.html",
+    "category": "Governance & Releases",
+    "excerpt": "- Consolidated single C++17 native training runtime (LocalTune::core) merging supervised LoRA, autograd, streaming attention, memory/power monitors, and"
+  },
+  {
+    "title": "Contributing to LocalTune",
+    "url": "docs/CONTRIBUTING.html",
+    "category": "Governance & Releases",
+    "excerpt": "Thank you for contributing to LocalTune. 1. Build and test Debug and Release with assertions active: 2. Install and verify the out-of-tree C11 and C++17..."
+  },
+  {
+    "title": "Security Policy",
+    "url": "docs/SECURITY.html",
+    "category": "Governance & Releases",
+    "excerpt": "LocalTune is an offline-first, single-device training runtime. No network requests, telemetry, cloud judging, or automatic model downloads are enabled in..."
+  }
+]

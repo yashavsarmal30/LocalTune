@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Empirical Benchmarks · LocalTune</title>
+  <meta name="description" content="Offline-first local and edge-device fine-tuning runtime (SFT LoRA, DPO, KTO) for Windows, macOS, Linux, and Android arm64." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23ffffff' stroke='%23e5e7eb'/%3E%3Crect x='4' y='13.8' width='12' height='3.4' rx='1' fill='%23111827'/%3E%3Crect x='8' y='7.2' width='12' height='3.4' rx='1' fill='%231d4ed8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body data-root-prefix="">
+  <div id="progress" aria-hidden="true"></div>
+
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html" aria-label="LocalTune home">
+        <svg class="nav-mark" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="13.8" width="14" height="3.6" rx="1.1" fill="#111827"/><rect x="8" y="6.8" width="14" height="3.6" rx="1.1" fill="#1d4ed8"/></svg>
+        <span>LocalTune</span>
+        <span class="nav-ver">0.1.0</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a class="" href="how-it-works.html">Architecture</a><a class="" href="platforms.html">Platforms</a><a class="active" href="benchmarks.html">Benchmarks</a><a class="" href="docs.html">Docs</a><a class="" href="roadmap.html">Roadmap</a>
+          <span class="nav-sep" aria-hidden="true"></span>
+          <a href="problem-statement.html" class="">PS</a>
+        </nav>
+        <div class="search-wrap">
+          <input type="search" id="global-search" class="search-box" placeholder="Search docs (/)" aria-label="Search LocalTune documentation" />
+          <div id="search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero compact"><div class="hero-inner"><div class="breadcrumb"><a href="index.html">LocalTune</a><span>/</span><span>Benchmarks</span></div><div class="kicker">06 · Empirical Benchmarks</div><h1 class="article-title">Benchmarks &amp; Reference Results</h1><p class="subtitle" style="margin-bottom:0">Interactive SVG charts separating verified LocalTune host runs from prior reference benchmarks.</p></div></div>
+
+  <div class="layout">
+    <aside class="toc" aria-label="Contents and pages">
+      <div class="toc-title">On this page</div><ol><li><a href="#explorer">Interactive Explorer</a></li><li><a href="#localtune-verified">LocalTune Host Runs</a></li><li><a href="#reference-benchmarks">Reference Benchmarks</a></li><li><a href="#1-q8-0-quantization-reference-gpt-2-small-124m">1. Q8_0 Quantization Reference (GPT-2 small 124M)</a></li><li><a href="#2-macos-regression-reference-2026-11-14-apple-m2-16-gib">2. macOS Regression Reference (2026-11-14, Apple M2 / 16 GiB)</a></li><li><a href="#3-architecture-optimization-matrix-reference-2026-11-17-2026-11-18">3. Architecture &amp; Optimization Matrix Reference (2026-11-17 / 2026-11-18)</a></li><li><a href="#4-combined-optimization-long-run-reference-2026-11-18-apple-m2-16-gib">4. Combined-Optimization Long-Run Reference (2026-11-18, Apple M2 / 16 GiB)</a></li><li><a href="#5-physical-android-snapshot-reference-2026-11-18-vivo-v2505a-sm8850">5. Physical Android Snapshot Reference (2026-11-18, vivo V2505A / SM8850)</a></li></ol>
+      <div class="toc-pages">
+        <div class="toc-title">Pages (1&ndash;8)</div>
+        <ol><li><a class="" href="index.html">1. Overview</a></li><li><a class="" href="problem-statement.html">2. Problem Statement</a></li><li><a class="" href="how-it-works.html">3. Architecture</a></li><li><a class="" href="platforms.html">4. Platforms</a></li><li><a class="" href="models-and-training.html">5. Models &amp; CLI</a></li><li><a class="active" href="benchmarks.html">6. Benchmarks</a></li><li><a class="" href="roadmap.html">7. Roadmap</a></li><li><a class="" href="docs.html">8. Docs</a></li></ol>
+      </div>
+      <div class="toc-meta">
+        <div><strong style="color:#111827;">Release:</strong> v0.1.0 (Apache-2.0)</div>
+        <div><strong style="color:#111827;">Profile:</strong> CPU + Win / Mac / Linux</div>
+        <div><strong style="color:#111827;">Docs:</strong> 23 rendered offline</div>
+        <div><a href="roadmap.html">Roadmap &amp; blockers &rarr;</a></div>
+      </div>
+    </aside>
+
+    <article>
+      
+<section id="explorer">
+  <h2>Interactive Benchmark Explorer</h2>
+  <p>Inspect LocalTune&rsquo;s verified Windows host suites alongside prior reference benchmarks (clearly labeled as <strong>not re-run in this workspace</strong>).</p>
+  <div class="controls">
+  <div class="seg-group" id="dsTabs" role="tablist" aria-label="Benchmark dataset">
+    <button type="button" class="seg-btn active" data-ds="localtune">LocalTune Host (Verified)</button>
+    <button type="button" class="seg-btn" data-ds="q8">Q8_0 GPT-2 124M (Ref)</button>
+    <button type="button" class="seg-btn" data-ds="soak">Apple M2 300-Step (Ref)</button>
+  </div>
+  <div class="seg-group" id="metricTabs" role="tablist" aria-label="Benchmark metric">
+    <button type="button" class="seg-btn active" data-m="primary">Pass Rate (%)</button>
+    <button type="button" class="seg-btn" data-m="secondary">Executed Tests</button>
+  </div>
+</div>
+<figure>
+  <svg id="benchSvg" viewBox="0 0 760 250" role="img" aria-label="Interactive LocalTune benchmark chart"></svg>
+  <figcaption id="benchCap"></figcaption>
+</figure>
+</section>
+
+<section id="localtune-verified">
+  <h2>LocalTune Verified Host Summary (Windows x86_64)</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Suite / Check</th><th>Toolchain</th><th class="num">Result</th><th>Timing / Detail</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Debug CTest</strong></td><td>MinGW GCC 16, <code>-UNDEBUG</code></td><td class="num"><span class="badge ok">56/56</span></td><td>54 executed + 2 explicit skips</td></tr>
+      <tr><td><strong>Release CTest</strong></td><td>MinGW GCC 16, <code>-O3 -UNDEBUG</code></td><td class="num"><span class="badge ok">56/56</span></td><td><code>10.31 s</code> (<code>CLIE2E 1.02s</code>, <code>BenchRunnerSmoke 0.13s</code>)</td></tr>
+      <tr><td><strong>Out-of-Tree Consumers</strong></td><td><code>out/install</code> &rarr; <code>build/consumer</code></td><td class="num"><span class="badge ok">2/2</span></td><td><code>ConsumerC11 0.09s</code>, <code>ConsumerCXX17 0.08s</code></td></tr>
+      <tr><td><strong>Symbol Audit (<code>nm</code>)</strong></td><td><code>liblocaltune_core.a</code></td><td class="num"><span class="badge ok">53</span></td><td><code>53 lt_*</code> exported, <code>0</code> legacy C symbols</td></tr>
+      <tr><td><strong>Rust <code>localtune-edge</code></strong></td><td><code>rustc 1.95.0</code> MSVC, std-only</td><td class="num"><span class="badge ok">5/5</span></td><td><code>4.61 s</code> release build, 0 clippy warnings, cross-tool SHA-256 ok</td></tr>
+      <tr><td><strong>Python Tooling &amp; Comparator</strong></td><td><code>tests/tooling</code> + <code>bench_compare</code></td><td class="num"><span class="badge ok">19 + 12</span></td><td>19/19 unittest + 12/12 comparator self-test</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="reference-benchmarks">
+  <h2>Historical Reference Benchmarks (Prior Runs)</h2>
+  
+<div class="callout info"><p style="margin:0"><strong>Honesty notice:</strong> Every table below records <strong>prior reference benchmark runs</strong> reproduced verbatim for historical context only. These hardware and real-weight runs were <strong>not</strong> re-executed in this offline workspace and do not constitute current LocalTune verification evidence.</p></div>
+<p>Current model support status lives in <a href="docs/MODEL_SUPPORT.html"><code>docs/MODEL_SUPPORT.md</code></a> and current offline host benchmarking instructions live in <a href="docs/benchmarks-README.html"><code>benchmarks/README.md</code></a>.</p>
+<h2 id="1-q8-0-quantization-reference-gpt-2-small-124m">1. Q8_0 Quantization Reference (<code>GPT-2 small 124M</code>)</h2>
+<p>Configuration: AMD Ryzen 9 8945HX, x86-64, single-threaded, WikiText-2, LoRA <code>r=4</code>, <code>alpha=8</code>, <code>seq_len=128</code>, <code>batch=1</code>, <code>seed=1234</code>. Note that subsequent QKV-gradient and FP16 subnormal fixes were <strong>not</strong> rerun on these historical numbers.</p>
+<div class="table-wrap"><table><thead><tr><th>Metric</th><th>FP32 Baseline</th><th>Q8_0 Quantized</th><th>Ratio / Delta</th></tr></thead><tbody><tr><td>Base inference PPL (<code>16,384</code> tokens, <code>seq_len=512</code>, 48 layers)</td><td><code>48.7261</code></td><td><code>48.6568</code></td><td><code>-0.0693 (-0.14%)</code></td></tr><tr><td>200-step LoRA PPL (<code>25,600</code> tokens)</td><td><code>44.24</code></td><td><code>44.31</code></td><td><code>+0.07 (+0.16%)</code></td></tr><tr><td>Whole checkpoint file size</td><td><code>522.7 MiB</code> (<code>548,105,171 B</code>)</td><td><code>236.8 MiB</code> (<code>248,270,500 B</code>)</td><td><code>2.21x</code> smaller</td></tr><tr><td>48 linear layer weights</td><td><code>324.0 MiB</code> (<code>339,738,624 B</code>)</td><td><code>86.06 MiB</code> (<code>90,243,072 B</code>)</td><td><code>3.76x</code> smaller</td></tr><tr><td>Training step time (3 alternating 8-step runs)</td><td><code>25,953–26,283 ms</code></td><td><code>16,072–16,159 ms</code></td><td><code>1.61–1.63x</code> faster</td></tr></tbody></table></div>
+<h2 id="2-macos-regression-reference-2026-11-14-apple-m2-16-gib">2. macOS Regression Reference (<code>2026-11-14</code>, Apple M2 / 16 GiB)</h2>
+<p>Configuration: macOS 26.5.1, arm64, Apple Accelerate <code>USE_BLAS=ON</code>.</p>
+<ul><li>Fixed disconnected GPT-2 fused QKV <code>memcpy</code> gradient path using autograd-aware slices.</li><li>Core Release CTest: <code>28/28</code> passed (including <code>16</code> HuggingFace tokenizer reference cases).</li><li>Android arm64 cross-compiled (<code>NDK 26.1.10909125</code>, API 29, BLAS off); phone execution was pending at that time.</li></ul>
+<h2 id="3-architecture-optimization-matrix-reference-2026-11-17-2026-11-18">3. Architecture &amp; Optimization Matrix Reference (<code>2026-11-17</code> / <code>2026-11-18</code>)</h2>
+<p>Configuration: Apple M2 / 16 GiB.</p>
+<ul><li><strong>CTest:</strong> <code>34</code> entries passed with BLAS on and off.</li><li><strong>HF numerical references:</strong> <code>12</code> tiny dense/hybrid fixtures × <code>8</code> memory/attention profiles = <code>96</code> comparisons passed.</li><li><strong>Official Qwen3.5 full-weight 8-profile matrix:</strong> serialized run completed in <code>131.30 s</code>, sampled peak RSS <code>3867.47 MiB</code>, max logit error <code>6.38962e-5</code>, max adapter gradient error <code>4.84467e-4</code>, one-SGD-update error <code>4.84288e-7</code>.</li><li><strong>Gemma 3 3-update real-weight checks:</strong></li></ul>
+<div class="table-wrap"><table><thead><tr><th>Model / Profile</th><th>Logged Losses</th><th>Adapter Tensors Changed</th><th>Sampled Peak RSS (MiB)</th></tr></thead><tbody><tr><td>Gemma 3 270M ordinary</td><td><code>6.75599, 9.061, 5.603</code></td><td><code>252/252</code></td><td><code>3235.16</code></td></tr><tr><td>Gemma 3 270M combined</td><td><code>6.75599, 9.061, 5.603</code></td><td><code>252/252</code></td><td><code>3269.00</code></td></tr><tr><td>Gemma 3 1B-PT ordinary</td><td><code>6.27291, 7.817, 5.218</code></td><td><code>364/364</code></td><td><code>4412.69</code></td></tr><tr><td>Gemma 3 1B-PT combined</td><td><code>6.27292, 7.817, 5.218</code></td><td><code>364/364</code></td><td><code>4531.27</code></td></tr></tbody></table></div>
+<h2 id="4-combined-optimization-long-run-reference-2026-11-18-apple-m2-16-gib">4. Combined-Optimization Long-Run Reference (<code>2026-11-18</code>, Apple M2 / 16 GiB)</h2>
+<p>Configuration: streamed attention + activation checkpointing + FP32 frozen-weight offload; <code>seq=32</code>, <code>rank=4</code>, <code>alpha=8</code>, <code>lr=2e-4</code>, 4 threads.</p>
+<div class="table-wrap"><table><thead><tr><th>Model</th><th>Updates</th><th>Sampled Peak RSS (MiB)</th><th>Median Step (s)</th><th>Median RSS Growth (MiB)</th><th>Late/Early Step Ratio</th></tr></thead><tbody><tr><td>Qwen3.5-0.8B</td><td><code>300 + 30</code></td><td><code>2787.34</code></td><td><code>3.808</code></td><td><code>-735.93</code></td><td><code>1.147</code></td></tr><tr><td>Qwen3-0.6B</td><td><code>300 + 30</code></td><td><code>2715.13</code></td><td><code>2.165</code></td><td><code>-9.45</code></td><td><code>0.995</code></td></tr><tr><td>Qwen2.5-0.5B</td><td><code>300 + 30</code></td><td><code>2250.14</code></td><td><code>1.391</code></td><td><code>-5.57</code></td><td><code>1.007</code></td></tr><tr><td>Gemma 3 270M (indexed reader)</td><td><code>300</code></td><td><code>3229.19</code></td><td><code>4.396</code></td><td><code>+0.60</code></td><td><code>1.005</code></td></tr><tr><td>Gemma 3 1B-PT (indexed reader)</td><td><code>300</code></td><td><code>5780.56</code></td><td><code>7.559</code></td><td><code>-401.26</code></td><td><code>1.135</code></td></tr></tbody></table></div>
+<ul><li>Indexed <code>WikiText2Dataset</code> reader comparison (Gemma 270M, 3 updates, <code>max_abs=0</code> identical adapters): training interval dropped from <code>63.324 s</code> to <code>14.068 s</code> (whole-process <code>177.365 s</code> → <code>129.133 s</code>).</li></ul>
+<h2 id="5-physical-android-snapshot-reference-2026-11-18-vivo-v2505a-sm8850">5. Physical Android Snapshot Reference (<code>2026-11-18</code>, vivo V2505A / SM8850)</h2>
+<p>Configuration: arm64-v8a, Android 16 / API 36, <code>~15 GiB</code> RAM, Qwen3.5-0.8B, <code>seq=8</code>, <code>rank=2</code>, <code>alpha=4</code>, <code>lr=2e-4</code>, CPU only, BLAS off.</p>
+<div class="table-wrap"><table><thead><tr><th>Case</th><th>Updates</th><th>Process Duration (s)</th><th>Sampled Peak RSS (MiB)</th><th>Battery Temp (C)</th></tr></thead><tbody><tr><td>Native BF16 base, ordinary</td><td><code>3</code></td><td><code>21.653</code></td><td><code>1812.82</code></td><td><code>29.6</code></td></tr><tr><td>FP32 base, ordinary</td><td><code>3</code></td><td><code>21.657</code></td><td><code>3305.43</code></td><td><code>31.1</code></td></tr><tr><td>FP32 base, combined (streamed + checkpoint + offload)</td><td><code>3</code></td><td><code>27.926</code></td><td><code>2962.58</code></td><td><code>30.2–30.3</code></td></tr><tr><td>Adapter resumed with FP32 combined</td><td><code>3</code></td><td><code>27.897</code></td><td><code>2970.84</code></td><td><code>30.7</code></td></tr></tbody></table></div>
+<ul><li>Strict <code>2e-5</code> per-coordinate adapter diagnostic <strong>did not pass</strong> on FP32 ordinary vs FP32 combined (<code>max_abs=1.3547507e-4</code>, <code>9</code> of <code>1,352,832</code> coordinates exceeding <code>2e-5</code>), preserved honestly rather than relaxed.</li></ul>
+</section>
+
+
+      <nav class="page-pagination" aria-label="Page pagination">
+        <div class="page-nav-cards"><a class="page-nav-card prev" href="models-and-training.html"><span class="page-nav-dir">&larr; Previous</span><span class="page-nav-title">Models &amp; CLI</span></a><a class="page-nav-card next" href="roadmap.html"><span class="page-nav-dir">Next &rarr;</span><span class="page-nav-title">Roadmap</span></a></div>
+        <div class="page-dots"><a class="page-dot" href="index.html" title="1">1</a><a class="page-dot" href="problem-statement.html" title="2">2</a><a class="page-dot" href="how-it-works.html" title="3">3</a><a class="page-dot" href="platforms.html" title="4">4</a><a class="page-dot" href="models-and-training.html" title="5">5</a><a class="page-dot active" href="benchmarks.html" title="6">6</a><a class="page-dot" href="roadmap.html" title="7">7</a><a class="page-dot" href="docs.html" title="8">8</a></div>
+      </nav>
+    </article>
+  </div>
+
+  <footer>
+    <div class="foot-inner">
+      <div><strong>LocalTune v0.1.0</strong> — Offline-first local &amp; edge fine-tuning runtime (Apache-2.0).</div>
+      <div>
+        <a href="problem-statement.html">Problem Statement</a> ·
+        <a href="how-it-works.html">Architecture</a> ·
+        <a href="benchmarks.html">Benchmarks</a> ·
+        <a href="docs.html">All 23 Docs</a> ·
+        <a href="roadmap.html">Roadmap</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>window.LOCALTUNE_SEARCH_INDEX = [{"title":"Overview \u2014 LocalTune \u2014 Offline Local & Edge Fine-Tuning Runtime","url":"index.html","category":"Guide","excerpt":"Technical report summary, metrics, quickstart, and interactive benchmarks"},{"title":"Problem Statement \u2014 Problem Statement (PS)","url":"problem-statement.html","category":"Guide","excerpt":"Why LocalTune exists, failure modes solved, and design boundaries"},{"title":"Architecture \u2014 Architecture & Algorithms","url":"how-it-works.html","category":"Guide","excerpt":"Layered runtime, autograd fix, equations, atomic journal, and SVG diagrams"},{"title":"Platforms \u2014 Platforms Supported","url":"platforms.html","category":"Guide","excerpt":"Windows, macOS, Linux, and Android arm64 status, telemetry, and build guides"},{"title":"Models & CLI \u2014 Models, CLI, Rust & Android","url":"models-and-training.html","category":"Guide","excerpt":"GPT-2, Gemma 3, Qwen, Llama-3, C++ CLI, Rust edge binary, and Android UI"},{"title":"Benchmarks \u2014 Empirical Benchmarks","url":"benchmarks.html","category":"Guide","excerpt":"Interactive charts and verified LocalTune host benchmark suites"},{"title":"Roadmap \u2014 Updates & Future Roadmap","url":"roadmap.html","category":"Guide","excerpt":"Evolution timeline, phases 00-14, exclusions, blockers, and planned updates"},{"title":"Docs \u2014 Complete Documentation Library","url":"docs.html","category":"Guide","excerpt":"All repository Markdown docs rendered offline with search and pagination"},{"title":"LocalTune Architecture","url":"docs/ARCHITECTURE.html","category":"Core Guides","excerpt":"The CMake provider defaults to C++. The separate Cargo build includes native GPT-2 SFT and journal operations. The Tauri v2 host calls the Rust library"},{"title":"LocalTune Architecture Diagrams","url":"docs/ARCHITECTURE_DIAGRAMS.html","category":"Core Guides","excerpt":""},{"title":"Getting Started with LocalTune","url":"docs/GETTING_STARTED.html","category":"Core Guides","excerpt":"LocalTune runs entirely offline on your local PC (Windows, Linux), Mac (Apple Silicon / Intel), or Android arm64 device. No cloud account, API key, or..."},{"title":"LocalTune Documentation Index","url":"docs/INDEX.html","category":"Core Guides","excerpt":"LocalTune is an offline-first fine-tuning and preference-alignment runtime for local PCs (Windows, macOS, Linux) and edge devices (mini-PCs, SBCs, Android"},{"title":"Platform Guide (Windows, macOS, Linux, Android)","url":"docs/PLATFORM_GUIDE.html","category":"Core Guides","excerpt":"The table records historical host checks. The Rust CLI includes a GPT-2 SFT path with synthetic Windows coverage. The CMake default remains C++. The Tauri..."},{"title":"Problem Statement (PS)","url":"docs/PROBLEM_STATEMENT.html","category":"Core Guides","excerpt":"On-device large language model (LLM) adaptation has historically been trapped between two extremes: 1. Cloud-only fine-tuning: Private notes, domain..."},{"title":"LocalTune product status","url":"docs/ROADMAP.html","category":"Core Guides","excerpt":"LocalTune has two desktop interfaces in development for Windows, macOS and Linux. The Rust localtune-edge command runs in a terminal. The desktop..."},{"title":"Energy & Thermal Hysteresis Scheduler","url":"docs/ENERGY_SCHEDULER.html","category":"Models & Performance","excerpt":"Sustained local fine-tuning generates heat and consumes battery on laptops, tablets, ARM64 boards, and smartphones alike. LocalTune models thermal and"},{"title":"Historical Reference Benchmarks","url":"docs/HISTORICAL_VALIDATION.html","category":"Models & Performance","excerpt":"Current model support status lives in docs/MODELSUPPORT.md and current offline host benchmarking instructions live in benchmarks/README.md. Configuration:..."},{"title":"Memory Optimizations (Edge Devices & Local Hosts)","url":"docs/MEMORY_OPTIMIZATIONS.html","category":"Models & Performance","excerpt":"Memory pressure matters on every local target \u2014 from 4\u20138 GiB Android phones and ARM64 mini-PCs to 16 GiB laptops running full-precision FP32 models..."},{"title":"Local Model Assets & Validation Contract","url":"docs/MODEL_ASSETS.html","category":"Models & Performance","excerpt":"LocalTune never downloads models or datasets and never bundles model weights inside Git, release tarballs, or Android AAR/APK artifacts. - config.json (<=..."},{"title":"Model Support Matrix","url":"docs/MODEL_SUPPORT.html","category":"Models & Performance","excerpt":"Truthful status of model families implemented in native/finetuneops/graph/ and recognized by ModelRegistry, modelinspector, localtune.h, localtune-edge,..."},{"title":"Quantization Notes (Q8_0 & Mixed Precision)","url":"docs/quantization-README.html","category":"Models & Performance","excerpt":"LocalTune provides Q80 block quantization and mixed-precision storage primitives: - native/finetuneops/core/quantops.h & quantio.{h,cpp} -..."},{"title":"LocalTune Offline Benchmark Suite","url":"docs/benchmarks-README.html","category":"APIs, Rust & Android","excerpt":"All tools in this directory are strictly offline (zero network or download calls) and emit sanitized aggregates only (no raw private absolute paths). -..."},{"title":"LocalTune Android App (:app)","url":"docs/ANDROID_APP.html","category":"APIs, Rust & Android","excerpt":"dev.localtune.app is an offline-first Jetpack Compose companion app for inspecting local runs, comparing versions, reviewing observed RSS/memory..."},{"title":"LocalTune Android SDK (:sdk)","url":"docs/ANDROID_SDK.html","category":"APIs, Rust & Android","excerpt":"- Package / class: dev.localtune.sdk.LocalTune (AutoCloseable) - Maven coordinates (local): dev.localtune:localtune-android:0.1.0 - Native library:..."},{"title":"Pure C11 ABI Reference (localtune.h)","url":"docs/C_API.html","category":"APIs, Rust & Android","excerpt":"Include <localtune/localtune.h>. Zero C++ syntax or private headers are required. - LTMODELFAMILYUNKNOWN = 0 - LTMODELFAMILYGPT2 = 1 - LTMODELFAMILYGEMMA = 2"},{"title":"LocalTune Public API Overview","url":"docs/PUBLIC_API.html","category":"APIs, Rust & Android","excerpt":"LocalTune exposes one unified native core (LocalTune::core) through four clean public surfaces: - ABI version: LOCALTUNEABIVERSION == 1 (0.1.0), 53..."},{"title":"LocalTune Offline Examples","url":"docs/examples-README.html","category":"APIs, Rust & Android","excerpt":"Synthetic localtune.plan.v1 configuration files and tiny JSONL fixtures for exercising the single-device localtune CLI without network access or external..."},{"title":"localtune-edge (Rust Edge Runtime & Safe Control Plane)","url":"docs/rust-README.html","category":"APIs, Rust & Android","excerpt":"Zero-dependency, offline-first Rust binary and library crate for Windows, macOS, Linux PCs/workstations, and Android arm64 edge hosts. The Rust engine..."},{"title":"Changelog","url":"docs/CHANGELOG.html","category":"Governance & Releases","excerpt":"- Consolidated single C++17 native training runtime (LocalTune::core) merging supervised LoRA, autograd, streaming attention, memory/power monitors, and"},{"title":"Contributing to LocalTune","url":"docs/CONTRIBUTING.html","category":"Governance & Releases","excerpt":"Thank you for contributing to LocalTune. 1. Build and test Debug and Release with assertions active: 2. Install and verify the out-of-tree C11 and C++17..."},{"title":"Security Policy","url":"docs/SECURITY.html","category":"Governance & Releases","excerpt":"LocalTune is an offline-first, single-device training runtime. No network requests, telemetry, cloud judging, or automatic model downloads are enabled in..."}];</script>
+  <script src="assets/site.js"></script>
+</body>
+</html>
