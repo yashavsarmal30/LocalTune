@@ -1,0 +1,164 @@
+# SPDX-License-Identifier: Apache-2.0
+name: LocalTune CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Native C++17 (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-14, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install build tools (Ubuntu)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ python3
+
+      - name: Install build tools (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja
+
+      - name: Run tooling tests, bench_compare self-test, and source-tree audit
+        shell: bash
+        run: |
+          PY=python3
+          command -v python3 >/dev/null 2>&1 || PY=python
+          "$PY" -B -m unittest discover -s tests/tooling -v
+          "$PY" -B benchmarks/bench_compare.py --self-test
+          "$PY" -B tools/check_tree.py --root .
+
+      - name: Configure, build, and test (Release with assertions)
+        shell: bash
+        run: |
+          cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON -DLOCALTUNE_BUILD_BENCHMARKS=ON -DUSE_BLAS=OFF -DLOCALTUNE_ENABLE_TEST_ASSERTS=ON
+          cmake --build build/release --parallel 2
+          ctest --test-dir build/release --no-tests=error --output-on-failure --timeout 180
+
+      - name: Install and verify out-of-tree C11/C++17 consumers
+        shell: bash
+        run: |
+          cmake --install build/release --prefix "$PWD/out/install"
+          cmake -S tests/consumer -B build/consumer -G Ninja -DCMAKE_PREFIX_PATH="$PWD/out/install"
+          cmake --build build/consumer --parallel 2
+          ctest --test-dir build/consumer --no-tests=error --output-on-failure
+
+      - name: Audit exported symbols (POSIX)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          count=$(nm --defined-only -g "$PWD/out/install/lib/liblocaltune_core.a" | grep -cE '\b_?lt_')
+          test "$count" -ge 53
+
+  rust-edge:
+    name: Rust localtune-edge (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-14, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check formatting, build, test, and clippy (zero external crates, offline)
+        shell: bash
+        run: |
+          cargo fmt --manifest-path rust/Cargo.toml --check
+          cargo build --manifest-path rust/Cargo.toml --release --offline --target-dir build/rust
+          cargo test --manifest-path rust/Cargo.toml --offline --target-dir build/rust
+          cargo clippy --manifest-path rust/Cargo.toml --offline --target-dir build/rust --all-targets -- -D warnings
+          cargo fmt --manifest-path rust/abi/Cargo.toml --check
+          cargo build --manifest-path rust/abi/Cargo.toml --release --offline --target-dir build/rust-abi
+          cargo test --manifest-path rust/abi/Cargo.toml --offline --target-dir build/rust-abi
+          cargo clippy --manifest-path rust/abi/Cargo.toml --offline --target-dir build/rust-abi --all-targets -- -D warnings
+
+      - name: Test and clippy desktop-host default service (without tauri-host)
+        shell: bash
+        run: |
+          cargo test --manifest-path desktop/src-tauri/Cargo.toml --locked --target-dir build/desktop-host
+          cargo clippy --manifest-path desktop/src-tauri/Cargo.toml --locked --target-dir build/desktop-host --all-targets -- -D warnings
+
+  desktop-frontend:
+    name: Desktop Frontend Typecheck & Build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-14, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Install locked deps, typecheck, and build production bundle
+        working-directory: desktop
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+
+  sanitizers:
+    name: Linux ASan/UBSan Lane
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ python3
+
+      - name: Build and test with ASan/UBSan
+        run: |
+          cmake -S . -B build/asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTS=ON -DLOCALTUNE_BUILD_BENCHMARKS=OFF -DLOCALTUNE_ENABLE_SANITIZERS=ON -DUSE_BLAS=OFF
+          cmake --build build/asan --parallel 2
+          ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
+            ctest --test-dir build/asan --no-tests=error --output-on-failure --timeout 180 \
+            -E 'QwenHFParity|TokenizerHFGolden'
+
+  android-static:
+    name: Android JNI & Manifest Static Audit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Syntax-check JNI bridge and Java SDK wrapper
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only \
+            -I native/include -I "$JAVA_HOME/include" -I "$JAVA_HOME/include/linux" \
+            android/sdk/src/main/cpp/localtune_jni.cpp
+          javac --release 17 -Xlint:all -Werror \
+            -d /tmp/localtune_javac \
+            android/sdk/src/main/java/dev/localtune/sdk/LocalTune.java
+
+      - name: Validate Android XML well-formedness and offline manifest policy
+        run: |
+          python3 -B - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          for p in sorted(Path("android/app/src/main/res").rglob("*.xml")):
+              ET.parse(p)
+          manifest = Path("android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+          for forbidden in ("uses-permission", "INTERNET", "usesCleartextTraffic", "largeHeap"):
+              assert forbidden not in manifest, f"Forbidden manifest entry: {forbidden}"
+          assert 'android:allowBackup="false"' in manifest
+          print("Android XML and manifest policy checks passed.")
+          PY

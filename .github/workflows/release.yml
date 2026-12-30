@@ -1,0 +1,183 @@
+# SPDX-License-Identifier: MIT
+name: Release LocalTune
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-cli:
+    name: Build standalone CLI (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            ext: ""
+            archive: tar.gz
+          - os: macos-14
+            target: aarch64-apple-darwin
+            ext: ""
+            archive: tar.gz
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            ext: ".exe"
+            archive: zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust target
+        run: rustup target add ${{ matrix.target }}
+
+      - name: Build standalone localtune-edge (no default features, zero external crates)
+        run: >
+          cargo build --locked --offline
+          --manifest-path rust/Cargo.toml
+          --no-default-features --release
+          --bin localtune-edge
+          --target ${{ matrix.target }}
+          --target-dir build/cli
+
+      - name: Smoke test binary
+        shell: bash
+        run: |
+          ./build/cli/${{ matrix.target }}/release/localtune-edge${{ matrix.ext }} version --json
+          ./build/cli/${{ matrix.target }}/release/localtune-edge${{ matrix.ext }} capabilities --json
+
+      - name: Package portable CLI archive and checksum
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME:-v0.1.0}"
+          VER="${TAG#v}"
+          PKG_DIR="dist-release/localtune-cli-${VER}-${{ matrix.target }}"
+          mkdir -p "${PKG_DIR}/LICENSES"
+          cp "build/cli/${{ matrix.target }}/release/localtune-edge${{ matrix.ext }}" "${PKG_DIR}/"
+          cp LICENSE THIRD_PARTY_NOTICES.md rust/README.md "${PKG_DIR}/"
+          cp LICENSES/* "${PKG_DIR}/LICENSES/"
+          if [ "${{ matrix.archive }}" = "zip" ]; then
+            ARCH_FILE="dist-release/localtune-cli-${VER}-${{ matrix.target }}.zip"
+            pwsh -Command "Compress-Archive -Path '${PKG_DIR}/*' -DestinationPath '${ARCH_FILE}' -Force"
+          else
+            chmod +x "${PKG_DIR}/localtune-edge"
+            ARCH_FILE="dist-release/localtune-cli-${VER}-${{ matrix.target }}.tar.gz"
+            tar -czf "${ARCH_FILE}" -C dist-release "localtune-cli-${VER}-${{ matrix.target }}"
+          fi
+          rm -rf "${PKG_DIR}"
+          if command -v sha256sum >/dev/null 2>&1; then
+            (cd dist-release && sha256sum "$(basename "${ARCH_FILE}")" > "$(basename "${ARCH_FILE}").sha256")
+          else
+            (cd dist-release && shasum -a 256 "$(basename "${ARCH_FILE}")" > "$(basename "${ARCH_FILE}").sha256")
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-${{ matrix.target }}
+          path: |
+            dist-release/*.zip
+            dist-release/*.tar.gz
+            dist-release/*.sha256
+
+  build-desktop:
+    name: Build Tauri v2 Desktop (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            ext: ""
+          - os: macos-14
+            target: aarch64-apple-darwin
+            ext: ""
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            ext: ".exe"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux Tauri prerequisites
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libxdo-dev libssl-dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: desktop
+        run: npm ci
+
+      - name: Build Tauri v2 desktop executable (no-bundle)
+        working-directory: desktop
+        run: npm run tauri -- build --features tauri-host --no-bundle --target ${{ matrix.target }}
+
+      - name: Stage desktop binary archive and checksum
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME:-v0.1.0}"
+          VER="${TAG#v}"
+          PKG_DIR="dist-release/localtune-desktop-${VER}-${{ matrix.target }}"
+          mkdir -p "${PKG_DIR}/LICENSES"
+          cp "desktop/src-tauri/target/${{ matrix.target }}/release/localtune-desktop${{ matrix.ext }}" "${PKG_DIR}/"
+          cp LICENSE THIRD_PARTY_NOTICES.md desktop/README.md "${PKG_DIR}/"
+          cp LICENSES/* "${PKG_DIR}/LICENSES/"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            ARCH_FILE="dist-release/localtune-desktop-${VER}-${{ matrix.target }}.zip"
+            pwsh -Command "Compress-Archive -Path '${PKG_DIR}/*' -DestinationPath '${ARCH_FILE}' -Force"
+          else
+            chmod +x "${PKG_DIR}/localtune-desktop"
+            ARCH_FILE="dist-release/localtune-desktop-${VER}-${{ matrix.target }}.tar.gz"
+            tar -czf "${ARCH_FILE}" -C dist-release "localtune-desktop-${VER}-${{ matrix.target }}"
+          fi
+          rm -rf "${PKG_DIR}"
+          if command -v sha256sum >/dev/null 2>&1; then
+            (cd dist-release && sha256sum "$(basename "${ARCH_FILE}")" > "$(basename "${ARCH_FILE}").sha256")
+          else
+            (cd dist-release && shasum -a 256 "$(basename "${ARCH_FILE}")" > "$(basename "${ARCH_FILE}").sha256")
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.target }}
+          path: |
+            dist-release/*.zip
+            dist-release/*.tar.gz
+            dist-release/*.sha256
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-cli, build-desktop]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Generate combined SHA256SUMS.txt
+        run: |
+          cd artifacts
+          cat *.sha256 > SHA256SUMS.txt
+          ls -lh
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          prerelease: true
+          files: |
+            artifacts/*.zip
+            artifacts/*.tar.gz
+            artifacts/SHA256SUMS.txt
