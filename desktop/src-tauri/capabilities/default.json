@@ -1,0 +1,11 @@
+{
+  "identifier": "default",
+  "description": "Least-privilege capability scoped strictly to the local main window with native open dialogs only.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "dialog:allow-open"
+  ]
+}

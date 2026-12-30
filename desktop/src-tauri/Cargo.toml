@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0
+[workspace]
+
+[package]
+name = "localtune-desktop"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "Apache-2.0"
+description = "Hardened offline Tauri v2 desktop host and typed local service wrapper around localtune-edge."
+
+[lib]
+name = "localtune_desktop_lib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "localtune-desktop"
+path = "src/main.rs"
+
+[dependencies]
+localtune-edge = { path = "../../rust" }
+tauri = { version = "2", optional = true , features = [] }
+tauri-plugin-dialog = { version = "2", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+
+[build-dependencies]
+tauri-build = { version = "2", optional = true , features = [] }
+
+[features]
+default = []
+tauri-host = [
+    "dep:tauri",
+    "dep:tauri-build",
+    "dep:tauri-plugin-dialog",
+    "dep:serde",
+    "dep:serde_json",
+]
