@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "localtune-edge"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "Apache-2.0"
+description = "Offline, memory-safe Rust edge runtime CLI, pre-flight inspector, streaming JSONL v1 validator, budget planner, journal verifier, and optional C11 FFI host for LocalTune (Windows, macOS, Linux, Android)."
+
+[lib]
+name = "localtune_edge"
+path = "src/lib.rs"
+
+[[bin]]
+name = "localtune-edge"
+path = "src/main.rs"
+
+[features]
+default = []
+# Enable linking against a matching-ABI installed LocalTune C11 static library (liblocaltune_core.a / localtune_core.lib).
+# Set LOCALTUNE_LIB_DIR to the directory containing the compiled library (for example out/install/lib).
+native-ffi = []
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
