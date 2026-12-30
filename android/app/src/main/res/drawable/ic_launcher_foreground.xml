@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-License-Identifier: Apache-2.0
+  Copyright (c) 2026 LocalTune Contributors
+  Original LocalTune geometric tuning-fork, waveform, and local node emblem.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle circular local enclosure ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,24A30,30 0,1 1,24 54A30,30 0,0 1,54 24Z"
+        android:strokeAlpha="0.32"
+        android:strokeColor="#FF7CE0DE"
+        android:strokeWidth="2.4" />
+
+    <!-- Tuning fork prongs and curved shoulder -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M43,32L43,49C43,55.5 47.9,60 54,60C60.1,60 65,55.5 65,49L65,32"
+        android:strokeColor="#FFEAF7F7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5.2" />
+
+    <!-- Tuning fork stem -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,60L54,75"
+        android:strokeColor="#FFEAF7F7"
+        android:strokeLineCap="round"
+        android:strokeWidth="5.2" />
+
+    <!-- Local waveform pulse across the fork -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M34,47L46,47L50,39L58,53L62,47L74,47"
+        android:strokeColor="#FF52D1CC"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.2" />
+
+    <!-- Anchored on-device node dot -->
+    <path
+        android:fillColor="#FF52D1CC"
+        android:pathData="M54,72.5A3.5,3.5 0,1 1,50.5 76A3.5,3.5 0,0 1,54 72.5Z" />
+</vector>

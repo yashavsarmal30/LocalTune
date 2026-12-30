@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-License-Identifier: Apache-2.0
+  Copyright (c) 2026 LocalTune Contributors
+  Original LocalTune monochrome adaptive icon silhouette.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M43,32L43,49C43,55.5 47.9,60 54,60C60.1,60 65,55.5 65,49L65,32"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5.4" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,60L54,75"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeWidth="5.4" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M34,47L46,47L50,39L58,53L62,47L74,47"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.2" />
+
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M54,72A4,4 0,1 1,50 76A4,4 0,0 1,54 72Z" />
+</vector>
