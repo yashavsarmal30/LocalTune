@@ -243,6 +243,23 @@ fn query_disk_free_bytes(path: &Path) -> u64 {
     use std::ffi::CString;
     use std::os::unix::ffi::OsStrExt;
 
+    #[cfg(target_os = "macos")]
+    #[repr(C)]
+    struct StatVfs {
+        f_bsize: std::ffi::c_ulong,
+        f_frsize: std::ffi::c_ulong,
+        f_blocks: u32,
+        f_bfree: u32,
+        f_bavail: u32,
+        f_files: u32,
+        f_ffree: u32,
+        f_favail: u32,
+        f_fsid: std::ffi::c_ulong,
+        f_flag: std::ffi::c_ulong,
+        f_namemax: std::ffi::c_ulong,
+    }
+
+    #[cfg(not(target_os = "macos"))]
     #[repr(C)]
     struct StatVfs {
         f_bsize: u64,
@@ -277,12 +294,17 @@ fn query_disk_free_bytes(path: &Path) -> u64 {
     let rc = unsafe { statvfs(cpath.as_ptr(), buf.as_mut_ptr()) };
     if rc == 0 {
         let st = unsafe { buf.assume_init() };
-        let unit = if st.f_frsize > 0 {
-            st.f_frsize
-        } else {
-            st.f_bsize
-        };
-        st.f_bavail.saturating_mul(unit)
+        #[cfg(target_os = "macos")]
+        #[allow(clippy::unnecessary_cast)]
+        let (f_bsize, f_frsize, f_bavail) = (
+            st.f_bsize as u64,
+            st.f_frsize as u64,
+            u64::from(st.f_bavail),
+        );
+        #[cfg(not(target_os = "macos"))]
+        let (f_bsize, f_frsize, f_bavail) = (st.f_bsize, st.f_frsize, st.f_bavail);
+        let unit = if f_frsize > 0 { f_frsize } else { f_bsize };
+        f_bavail.saturating_mul(unit)
     } else {
         0
     }
