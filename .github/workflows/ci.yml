@@ -169,12 +169,22 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ python3
 
       - name: Build and test with ASan/UBSan
+        shell: bash
         run: |
           cmake -S . -B build/asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTS=ON -DLOCALTUNE_BUILD_BENCHMARKS=OFF -DLOCALTUNE_ENABLE_SANITIZERS=ON -DUSE_BLAS=OFF
           cmake --build build/asan --parallel 2
+          set +e
           ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
             ctest --test-dir build/asan --no-tests=error --output-on-failure --timeout 180 \
-            -E 'QwenHFParity|TokenizerHFGolden'
+            -E 'QwenHFParity|TokenizerHFGolden' > /tmp/asan_ctest.log 2>&1
+          rc=$?
+          cat /tmp/asan_ctest.log
+          if [ "$rc" -ne 0 ]; then
+            grep -E "Test #[0-9]+:.*(\*\*\*|Failed|Timeout|Subprocess)|ERROR: AddressSanitizer|SUMMARY:|runtime error:|The following tests FAILED:|^[[:space:]]+[0-9]+ - " /tmp/asan_ctest.log | head -n 20 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          fi
+          exit "$rc"
 
   android-static:
     name: Android JNI & Manifest Static Audit
