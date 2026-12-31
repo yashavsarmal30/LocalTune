@@ -73,17 +73,64 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check formatting, build, test, and clippy (zero external crates, offline)
+      - name: Print Rust toolchain versions
+        shell: bash
+        run: rustc --version && cargo --version && cargo clippy --version
+
+      - name: Check formatting (rust)
+        shell: bash
+        run: cargo fmt --manifest-path rust/Cargo.toml --check
+
+      - name: Build release (rust)
+        shell: bash
+        run: cargo build --manifest-path rust/Cargo.toml --release --offline --target-dir build/rust
+
+      - name: Run tests (rust)
         shell: bash
         run: |
-          cargo fmt --manifest-path rust/Cargo.toml --check
-          cargo build --manifest-path rust/Cargo.toml --release --offline --target-dir build/rust
-          cargo test --manifest-path rust/Cargo.toml --offline --target-dir build/rust
-          cargo clippy --manifest-path rust/Cargo.toml --offline --target-dir build/rust --all-targets -- -D warnings
-          cargo fmt --manifest-path rust/abi/Cargo.toml --check
-          cargo build --manifest-path rust/abi/Cargo.toml --release --offline --target-dir build/rust-abi
-          cargo test --manifest-path rust/abi/Cargo.toml --offline --target-dir build/rust-abi
-          cargo clippy --manifest-path rust/abi/Cargo.toml --offline --target-dir build/rust-abi --all-targets -- -D warnings
+          set +e
+          cargo test --manifest-path rust/Cargo.toml --offline --target-dir build/rust > /tmp/rust_test.log 2>&1
+          rc=$?
+          cat /tmp/rust_test.log
+          if [ "$rc" -ne 0 ]; then
+            grep -E "FAILED|panicked at|error(\[|:)|assertion" /tmp/rust_test.log | head -n 10 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          fi
+          exit "$rc"
+
+      - name: Run clippy (rust)
+        shell: bash
+        run: |
+          set +e
+          cargo clippy --manifest-path rust/Cargo.toml --offline --target-dir build/rust --all-targets -- -D warnings > /tmp/rust_clippy.log 2>&1
+          rc=$?
+          cat /tmp/rust_clippy.log
+          if [ "$rc" -ne 0 ]; then
+            grep -E "^error(\[|:)|^\s*-->" /tmp/rust_clippy.log | head -n 10 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          fi
+          exit "$rc"
+
+      - name: Check formatting, build, test, and clippy (rust/abi)
+        shell: bash
+        run: |
+          set +e
+          {
+            cargo fmt --manifest-path rust/abi/Cargo.toml --check &&
+            cargo build --manifest-path rust/abi/Cargo.toml --release --offline --target-dir build/rust-abi &&
+            cargo test --manifest-path rust/abi/Cargo.toml --offline --target-dir build/rust-abi &&
+            cargo clippy --manifest-path rust/abi/Cargo.toml --offline --target-dir build/rust-abi --all-targets -- -D warnings
+          } > /tmp/rust_abi.log 2>&1
+          rc=$?
+          cat /tmp/rust_abi.log
+          if [ "$rc" -ne 0 ]; then
+            grep -E "FAILED|panicked at|^error(\[|:)|^\s*-->" /tmp/rust_abi.log | head -n 10 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          fi
+          exit "$rc"
 
       - name: Test and clippy desktop-host default service (without tauri-host)
         shell: bash
