@@ -1021,6 +1021,9 @@ mod tests {
         let symlink_res = std::os::windows::fs::symlink_dir(&dir, &link_path);
         if symlink_res.is_ok() {
             assert!(OffloadStore::new(&link_path).is_err());
+            #[cfg(unix)]
+            let _ = fs::remove_file(&link_path);
+            #[cfg(windows)]
             let _ = fs::remove_dir(&link_path);
         }
 

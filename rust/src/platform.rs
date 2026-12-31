@@ -350,16 +350,15 @@ fn query_peak_rss_bytes() -> u64 {
     let Ok(text) = std::fs::read_to_string("/proc/self/status") else {
         return 0;
     };
-    for line in text.lines() {
-        if let Some(rest) = line.strip_prefix("VmHWM:") {
-            if let Some(kib_str) = rest.split_whitespace().next() {
-                if let Ok(kib) = kib_str.parse::<u64>() {
-                    return kib.saturating_mul(1024);
-                }
-            }
-        }
-    }
-    0
+    text.lines()
+        .find_map(|line| {
+            line.strip_prefix("VmHWM:")?
+                .split_whitespace()
+                .next()?
+                .parse::<u64>()
+                .ok()
+        })
+        .map_or(0, |kib| kib.saturating_mul(1024))
 }
 
 #[cfg(target_os = "macos")]
