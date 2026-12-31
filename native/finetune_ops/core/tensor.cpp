@@ -592,8 +592,7 @@ void Tensor::backward(const TensorPtr& gradient) {
 }
 
 void Tensor::zero_grad() {
-    if (grad_) {
-
+    if (grad_ && grad_->data_ptr() && grad_->data_size_ > 0) {
         std::memset(grad_->data_ptr(), 0, grad_->data_size_);
     }
 }
@@ -651,15 +650,9 @@ TensorPtr Tensor::operator/(float scalar) const {
 TensorPtr zeros(const std::vector<int64_t>& shape, DType dtype, Device device) {
     auto tensor = std::make_shared<Tensor>(shape, dtype, device);
 
-    // 🔧 FIX: 确保所有类型都清零
-    if (dtype == kFloat32 || dtype == kFloat16 || dtype == kBFloat16) {
-        std::memset(tensor->data_ptr(), 0, tensor->numel() * dtype_size(dtype));
-    } else if (dtype == kInt32) {
-        std::memset(tensor->data_ptr(), 0, tensor->numel() * sizeof(int32_t));
-    } else if (dtype == kInt64) {
-        std::memset(tensor->data_ptr(), 0, tensor->numel() * sizeof(int64_t));
-    } else {
-        std::memset(tensor->data_ptr(), 0, tensor->numel() * dtype_size(dtype));
+    const size_t bytes = static_cast<size_t>(tensor->numel()) * dtype_size(dtype);
+    if (tensor->data_ptr() && bytes > 0) {
+        std::memset(tensor->data_ptr(), 0, bytes);
     }
 
     return tensor;
@@ -771,7 +764,9 @@ TensorPtr tensor(const std::vector<float>& data, DType dtype, Device device) {
     std::vector<int64_t> shape = {static_cast<int64_t>(data.size())};
     auto t = std::make_shared<Tensor>(shape, dtype, device);
     if (dtype == kFloat32) {
-        std::memcpy(t->data_ptr(), data.data(), data.size() * sizeof(float));
+        if (!data.empty() && t->data_ptr()) {
+            std::memcpy(t->data_ptr(), data.data(), data.size() * sizeof(float));
+        }
     } else if (dtype == kFloat16) {
         uint16_t* dst = t->data<uint16_t>();
         for (size_t i = 0; i < data.size(); ++i) dst[i] = float32_to_fp16_bits(data[i]);
