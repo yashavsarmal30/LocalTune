@@ -181,7 +181,7 @@ BudgetDecision evaluate_budget(const ModelInspection& model, const BudgetRequest
         cap_from_user = true;
     }
     if (req.available_memory_bytes > 0) {
-        s.os_reserve_bytes = std::max(kMinOsReserveBytes, req.available_memory_bytes / 5ULL);
+        s.os_reserve_bytes = std::max(kMinOsReserveBytes, req.available_memory_bytes / uint64_t{5});
         const uint64_t headroom = req.available_memory_bytes > s.os_reserve_bytes
                                       ? (req.available_memory_bytes - s.os_reserve_bytes)
                                       : 0ULL;
