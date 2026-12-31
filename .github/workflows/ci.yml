@@ -132,11 +132,33 @@ jobs:
           fi
           exit "$rc"
 
-      - name: Test and clippy desktop-host default service (without tauri-host)
+      - name: Test desktop-host default service (without tauri-host)
         shell: bash
         run: |
-          cargo test --manifest-path desktop/src-tauri/Cargo.toml --locked --target-dir build/desktop-host
-          cargo clippy --manifest-path desktop/src-tauri/Cargo.toml --locked --target-dir build/desktop-host --all-targets -- -D warnings
+          set +e
+          cargo test --manifest-path desktop/src-tauri/Cargo.toml --locked --target-dir build/desktop-host > /tmp/dh_test.log 2>&1
+          rc=$?
+          cat /tmp/dh_test.log
+          if [ "$rc" -ne 0 ]; then
+            grep -E "FAILED|panicked at|error(\[|:)|assertion" /tmp/dh_test.log | head -n 15 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          fi
+          exit "$rc"
+
+      - name: Clippy desktop-host default service (without tauri-host)
+        shell: bash
+        run: |
+          set +e
+          cargo clippy --manifest-path desktop/src-tauri/Cargo.toml --locked --target-dir build/desktop-host --all-targets -- -D warnings > /tmp/dh_clippy.log 2>&1
+          rc=$?
+          cat /tmp/dh_clippy.log
+          if [ "$rc" -ne 0 ]; then
+            grep -E "^error(\[|:)|^\s*-->" /tmp/dh_clippy.log | head -n 15 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          fi
+          exit "$rc"
 
   desktop-frontend:
     name: Desktop Frontend Typecheck & Build (${{ matrix.os }})
