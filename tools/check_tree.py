@@ -20,6 +20,7 @@ PRIVATE_DIRECTORIES = frozenset({"models", "datasets", "checkpoints", "adapters"
 EXCLUDED_DIRECTORIES = frozenset({"android-visualizer", "federated", "pytorch_alignment"})
 APPROVED_BINARY_ASSETS = frozenset({
     "desktop/src-tauri/icons/icon.ico",
+    "desktop/src-tauri/icons/icon.png",
     "desktop/src-tauri/icons/32x32.png",
     "desktop/src-tauri/icons/128x128.png",
 })
