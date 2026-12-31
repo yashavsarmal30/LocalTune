@@ -139,7 +139,7 @@ class OfflineToolsTests(unittest.TestCase):
         self._touch(mmlu / "README.txt")
         self._touch(mmlu / "dev" / "abstract_algebra_dev.csv")
 
-        qwen_dir = model_root / "qwen3-0.6b"
+        qwen_dir = model_root / "Qwen3-0.6B"
         for name in ("config.json", "tokenizer.json", "vocab.json", "merges.txt"):
             self._touch(qwen_dir / name, "{}")
         shard = "model-00001-of-00001.safetensors"

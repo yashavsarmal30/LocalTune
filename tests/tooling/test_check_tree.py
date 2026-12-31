@@ -59,7 +59,10 @@ class CheckTreeTests(unittest.TestCase):
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(result.returncode, 0, "Cannot create synthetic junction fixture")
-        self.addCleanup(lambda: os.rmdir(link) if link.exists() else None)
+        if os.name == "nt":
+            self.addCleanup(lambda: os.rmdir(link) if (link.is_symlink() or link.exists()) else None)
+        else:
+            self.addCleanup(lambda: os.unlink(link) if (link.is_symlink() or link.exists()) else None)
 
     def test_clean_text_and_required_attribution_pass(self):
         self.put("native/core.cpp", "// SPDX-License-Identifier: Apache-2.0\nint value = 1;\n")
