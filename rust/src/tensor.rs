@@ -1348,10 +1348,12 @@ mod tests {
         assert_eq!(f32_to_bf16(f32::from_bits(0x3F80_8000)), 0x3F80);
         assert_eq!(f32_to_bf16(f32::from_bits(0x3F81_8000)), 0x3F82);
 
-        // Subnormal bf16 round-trip.
+        // Subnormal bf16 round-trip (0x0001 << 16 == 2^-126 / 128 == 2^-133).
+        // Avoid `2.0_f32.powi(-133)` because `__powisf2` can overflow `2^133` to `inf` and return `0.0`.
         let sub_bf16 = 0x0001_u16;
         let sub_f32 = bf16_to_f32(sub_bf16);
-        assert_eq!(sub_f32, 2.0_f32.powi(-133));
+        assert_eq!(sub_f32.to_bits(), 0x0001_0000);
+        assert_eq!(sub_f32, f32::MIN_POSITIVE / 128.0_f32);
         assert_eq!(f32_to_bf16(sub_f32), sub_bf16);
     }
 
